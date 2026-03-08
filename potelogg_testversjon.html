@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoteLogg – testversjon</title>
+  <style>
+    :root {
+      --bg: #ececec;
+      --surface: #ffffff;
+      --surface-soft: #f7f8fa;
+      --line: #dfe3e8;
+      --text: #1e2127;
+      --muted: #66707a;
+      --blue-soft: #dceaf5;
+      --blue-mid: #8fb7d3;
+      --blue-strong: #5d8fb2;
+      --green-soft: #dff1e1;
+      --pink-soft: #f4e4ec;
+      --yellow-soft: #f5efcf;
+      --primary: #5c49c8;
+      --danger: #cc304c;
+      --shadow: 0 10px 30px rgba(30, 33, 39, 0.06);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 16px 100px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-top: 6px;
+    }
+
+    .brand {
+      font-size: 30px;
+      font-weight: 650;
+      letter-spacing: -1px;
+    }
+
+    .subtle {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .dog-switcher,
+    .logger-card,
+    .card,
+    .tile,
+    .feed,
+    .profile-block,
+    .bottom-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .dog-switcher,
+    .logger-card,
+    .card,
+    .feed,
+    .profile-block,
+    .bottom-sheet {
+      border-radius: var(--radius-xl);
+    }
+
+    .dog-switcher,
+    .logger-card,
+    .card,
+    .feed,
+    .profile-block {
+      margin-bottom: 16px;
+    }
+
+    .dog-switcher,
+    .logger-card,
+    .card,
+    .profile-block,
+    .feed {
+      padding: 16px;
+    }
+
+    .chip-row,
+    .mini-chip-row,
+    .quick-grid,
+    .summary-grid,
+    .bottom-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .mini-chip {
+      border: 1px solid var(--line);
+      background: #f3f4f6;
+      border-radius: 999px;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+      user-select: none;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 550;
+    }
+
+    .mini-chip {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    .chip.active,
+    .mini-chip.active {
+      background: var(--blue-soft);
+      border-color: #bfd5e5;
+    }
+
+    .hero {
+      background: var(--blue-soft);
+      border-color: #c8dcea;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin: 0 0 10px;
+      font-weight: 680;
+    }
+
+    .hero-text,
+    .meta,
+    .feed-meta,
+    .profile-meta {
+      color: #3d4652;
+      line-height: 1.45;
+    }
+
+    .cta {
+      margin-top: 16px;
+      width: 100%;
+      border: 0;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #fff;
+      min-height: 54px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .progress-card {
+      padding: 14px 16px 16px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e6ebef;
+      overflow: hidden;
+      margin: 12px 0 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 64%;
+      background: linear-gradient(90deg, var(--blue-mid), var(--blue-strong));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tile {
+      border-radius: 24px;
+      padding: 16px;
+    }
+
+    .tile-value {
+      font-size: 24px;
+      font-weight: 680;
+      letter-spacing: -0.8px;
+      margin: 8px 0 4px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .quick {
+      border-radius: 26px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .quick-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      font-size: 28px;
+    }
+
+    .quick h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      letter-spacing: -0.4px;
+    }
+
+    .quick p {
+      margin: 0;
+      color: #333a44;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .feed h3,
+    .profile-block h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+
+    .feed-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e7e7ea;
+    }
+
+    .feed-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .feed-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex: 0 0 48px;
+    }
+
+    .feed-title {
+      font-weight: 620;
+      margin-bottom: 3px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .profile-block h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 550;
+    }
+
+    .profile-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #e7e7ea;
+    }
+
+    .profile-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .profile-label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .profile-value {
+      font-weight: 560;
+      text-align: right;
+      max-width: 58%;
+    }
+
+    .family-card {
+      background: var(--surface-soft);
+      border: 1px solid #e5e5e8;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 10px;
+      width: min(430px, calc(100% - 24px));
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      justify-content: space-between;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      background: var(--blue-soft);
+      color: var(--text);
+    }
+
+    .walk-center {
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      margin: 10px 0 6px;
+    }
+
+    .map-box {
+      background: linear-gradient(180deg, #edf3f7, #e5edf4);
+      border: 1px solid #d7e0e8;
+      border-radius: 24px;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .route {
+      position: absolute;
+      left: 24px;
+      top: 72px;
+      width: 260px;
+      height: 70px;
+      border: 7px solid var(--blue-strong);
+      border-top-color: transparent;
+      border-radius: 48px;
+      transform: rotate(-8deg);
+    }
+
+    .route-dot-a,
+    .route-dot-b {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+    }
+
+    .route-dot-a {
+      left: 20px;
+      top: 66px;
+      background: #5e9c69;
+    }
+
+    .route-dot-b {
+      right: 28px;
+      bottom: 40px;
+      background: var(--primary);
+    }
+
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .sheet-backdrop.show {
+      display: block;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      padding: 18px;
+      border-radius: 30px;
+    }
+
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .secondary {
+      min-height: 48px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #f7f8fa;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    @media (max-width: 360px) {
+      .quick-grid,
+      .summary-grid,
+      .sheet-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="home" class="screen active">
+      <div class="topbar">
+        <div>
+          <div class="brand">PoteLogg</div>
+          <div class="subtle">Testversjon · enkel lokal prototype</div>
+        </div>
+        <div style="font-size: 26px;">🐾</div>
+      </div>
+
+      <div class="dog-switcher">
+        <div class="subtle" style="margin-bottom: 10px;">Aktiv hund</div>
+        <div class="chip-row" id="dogChips"></div>
+      </div>
+
+      <div class="logger-card">
+        <div class="subtle" style="margin-bottom: 10px;">Logger som</div>
+        <div class="mini-chip-row" id="memberChips"></div>
+      </div>
+
+      <div class="card hero">
+        <div class="hero-title" id="heroDogName">Birk har hatt en fin dag</div>
+        <div class="hero-text">
+          Familien ser turer, mat og vann samlet på ett sted. Denne versjonen
+          er laget for enkel testing av design og flyt.
+        </div>
+        <button class="cta" onclick="goTo('walk')">Start ny tur</button>
+      </div>
+
+      <div class="card progress-card">
+        <div class="row-between">
+          <div class="subtle">Dagens turmål</div>
+          <div id="progressPct" style="font-weight: 650;">64 %</div>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="subtle" id="progressMeta">58 av 90 min · 32 min igjen</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="tile">
+          <div class="subtle">Siste tur</div>
+          <div class="tile-value" id="lastWalkValue">2,8 km</div>
+          <div class="meta" id="lastWalkMeta">Anna · 34 min</div>
+        </div>
+        <div class="tile">
+          <div class="subtle">Mat sist</div>
+          <div class="tile-value" id="lastFoodValue">12:30</div>
+          <div class="meta" id="lastFoodMeta">Chris ga mat</div>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick" onclick="logActivity('food')">
+          <div class="quick-icon" style="background: var(--blue-soft);">🍽️</div>
+          <h3>Mat</h3>
+          <p>Logg når hunden har fått mat.</p>
+        </button>
+        <button class="quick" onclick="logActivity('water')">
+          <div class="quick-icon" style="background: var(--green-soft);">💧</div>
+          <h3>Vann</h3>
+          <p>Få kontroll på siste vannpåfyll.</p>
+        </button>
+        <button class="quick" onclick="goTo('history')">
+          <div class="quick-icon" style="background: var(--pink-soft);">📜</div>
+          <h3>Historikk</h3>
+          <p>Se alt familien har logget.</p>
+        </button>
+        <button class="quick" onclick="goTo('profile')">
+          <div class="quick-icon" style="background: var(--yellow-soft);">🐕</div>
+          <h3>Profil</h3>
+          <p>Helse, familie og viktige data.</p>
+        </button>
+      </div>
+
+      <div class="feed">
+        <h3>Siste aktivitet</h3>
+        <div id="feedList"></div>
+      </div>
+    </section>
+
+    <section id="walk" class="screen">
+      <div class="topbar">
+        <button class="mini-chip" onclick="goTo('home')">← Tilbake</button>
+        <div class="brand" style="font-size: 24px;">Tur pågår</div>
+        <div style="width: 72px;"></div>
+      </div>
+
+      <div class="card walk-center">
+        <div class="subtle" id="walkDogLabel">Birk · GPS-logging aktiv</div>
+        <div class="timer">00:12:33</div>
+        <div class="summary-grid" style="margin-top: 14px; margin-bottom: 0;">
+          <div class="tile">
+            <div class="subtle">Distanse</div>
+            <div class="tile-value">1,45 km</div>
+          </div>
+          <div class="tile">
+            <div class="subtle">Tempo</div>
+            <div class="tile-value">4,9 km/t</div>
+          </div>
+        </div>
+        <div class="map-box">
+          <div class="route"></div>
+          <div class="route-dot-a"></div>
+          <div class="route-dot-b"></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="secondary" onclick="logPhoto()">Ta bilde</button>
+          <button class="secondary" onclick="openNoteSheet()">Legg til notat</button>
+        </div>
+        <button class="cta" style="margin-top: 14px;" onclick="finishWalk()">Avslutt tur</button>
+      </div>
+    </section>
+
+    <section id="history" class="screen">
+      <div class="topbar">
+        <button class="mini-chip" onclick="goTo('home')">← Tilbake</button>
+        <div class="brand" style="font-size: 24px;">Historikk</div>
+        <div style="width: 72px;"></div>
+      </div>
+
+      <div class="card hero">
+        <div class="hero-title" id="historyTitle">Historikk for Birk</div>
+        <div class="hero-text">Turer, mat, vann og bilder ligger samlet i én enkel tidslinje.</div>
+      </div>
+
+      <div class="feed">
+        <h3>Siste aktivitet</h3>
+        <div id="historyFeed"></div>
+      </div>
+    </section>
+
+    <section id="profile" class="screen">
+      <div class="topbar">
+        <button class="mini-chip" onclick="goTo('home')">← Tilbake</button>
+        <div class="brand" style="font-size: 24px;">Min profil</div>
+        <button class="mini-chip" onclick="alert('Denne enkle testversjonen har ikke ekte innlogging ennå.')">Logg ut</button>
+      </div>
+
+      <div class="dog-switcher">
+        <div class="subtle" style="margin-bottom: 10px;">Velg hund</div>
+        <div class="chip-row" id="profileDogChips"></div>
+      </div>
+
+      <div class="card hero">
+        <div class="row-between">
+          <div>
+            <div class="hero-title" id="profileDogName">Birk</div>
+            <div class="hero-text" id="profileDogIntro">Golden Retriever · 4 år · 31 kg</div>
+          </div>
+          <div style="font-size: 42px;">🐕</div>
+        </div>
+      </div>
+
+      <div class="profile-block">
+        <h3>Hundeinformasjon</h3>
+        <div class="profile-row"><div class="profile-label">Navn</div><div class="profile-value" id="p_name">Birk</div></div>
+        <div class="profile-row"><div class="profile-label">Rase</div><div class="profile-value" id="p_breed">Golden Retriever</div></div>
+        <div class="profile-row"><div class="profile-label">Alder</div><div class="profile-value" id="p_age">4 år</div></div>
+        <div class="profile-row"><div class="profile-label">Vekt</div><div class="profile-value" id="p_weight">31 kg</div></div>
+        <div class="profile-row"><div class="profile-label">Chipnummer</div><div class="profile-value" id="p_chip">57834587234875</div></div>
+      </div>
+
+      <div class="profile-block">
+        <h3>Aktivitet og anbefalinger</h3>
+        <div class="profile-row"><div class="profile-label">Daglig turmål</div><div class="profile-value" id="p_goal">90 min</div></div>
+        <div class="profile-row"><div class="profile-label">Anbefalt mat</div><div class="profile-value" id="p_food">420 g per dag</div></div>
+        <div class="profile-row"><div class="profile-label">Anbefalt vann</div><div class="profile-value" id="p_water">1,8 l per dag</div></div>
+      </div>
+
+      <div class="profile-block">
+        <h3>Helse</h3>
+        <div class="profile-row"><div class="profile-label">Allergier</div><div class="profile-value" id="p_allergy">Ingen kjente allergier</div></div>
+        <div class="profile-row"><div class="profile-label">Medisiner</div><div class="profile-value" id="p_medication">Ingen faste medisiner</div></div>
+      </div>
+
+      <div class="profile-block">
+        <h3>Akutt hjelp</h3>
+        <div class="profile-row"><div class="profile-label">Veterinær</div><div class="profile-value" id="p_vet">Oslo Dyreklinikk</div></div>
+        <div class="profile-row"><div class="profile-label">Telefon</div><div class="profile-value" id="p_phone">22 00 00 00</div></div>
+        <div class="profile-row"><div class="profile-label">Notat</div><div class="profile-value" id="p_note">Ved bitt, pustevansker eller akutt skade: ring veterinær først.</div></div>
+        <button class="cta" onclick="alert('I neste versjon kobler vi denne knappen til ekte telefonoppringing.')">Ring veterinær</button>
+      </div>
+
+      <div class="profile-block">
+        <h3>Familie</h3>
+        <div id="familyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="sheetBackdrop" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div style="font-size: 22px; font-weight: 680; margin-bottom: 8px;">Legg til notat</div>
+      <div class="meta">I denne enkle testversjonen lagres notatet som en aktivitet i historikken.</div>
+      <textarea id="noteInput" style="width: 100%; min-height: 110px; margin-top: 14px; border-radius: 18px; border: 1px solid var(--line); padding: 14px; font: inherit; resize: vertical;" placeholder="F.eks. Møtte en annen hund og tok en liten pause."></textarea>
+      <div class="sheet-actions">
+        <button class="secondary" onclick="closeNoteSheet()">Avbryt</button>
+        <button class="cta" style="margin-top: 0; min-height: 48px;" onclick="saveNote()">Lagre notat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-screen="home" onclick="goTo('home')">Hjem</button>
+    <button class="nav-btn" data-screen="walk" onclick="goTo('walk')">Tur</button>
+    <button class="nav-btn" data-screen="history" onclick="goTo('history')">Historikk</button>
+    <button class="nav-btn" data-screen="profile" onclick="goTo('profile')">Profil</button>
+  </div>
+
+  <script>
+    const state = {
+      activeDogId: 'birk',
+      activeMemberId: 'chris',
+      dogs: [
+        {
+          id: 'birk',
+          name: 'Birk',
+          breed: 'Golden Retriever',
+          age: '4 år',
+          weight: '31 kg',
+          chip: '57834587234875',
+          goal: 90,
+          food: '420 g per dag',
+          water: '1,8 l per dag',
+          allergy: 'Ingen kjente allergier',
+          medication: 'Ingen faste medisiner',
+          vet: 'Oslo Dyreklinikk',
+          phone: '22 00 00 00',
+          note: 'Ved bitt, pustevansker eller akutt skade: ring veterinær først.',
+          todayMinutes: 58
+        },
+        {
+          id: 'luna',
+          name: 'Luna',
+          breed: 'Cocker Spaniel',
+          age: '2 år',
+          weight: '13 kg',
+          chip: '11112222333344',
+          goal: 60,
+          food: '240 g per dag',
+          water: '1,0 l per dag',
+          allergy: 'Sensitiv mage',
+          medication: 'Ingen faste medisiner',
+          vet: 'Oslo Dyreklinikk',
+          phone: '22 00 00 00',
+          note: 'Ved oppkast eller slapphet: kontakt veterinær.',
+          todayMinutes: 24
+        }
+      ],
+      members: [
+        { id: 'chris', name: 'Chris', age: 38, role: 'Eier' },
+        { id: 'anna', name: 'Anna', age: 12, role: 'Barn' },
+        { id: 'ola', name: 'Ola', age: 10, role: 'Barn' }
+      ],
+      activities: [
+        { dogId: 'birk', type: 'walk', icon: '🚶', color: 'var(--blue-soft)', title: 'Anna gikk morgentur', meta: '2,8 km · 34 min · kl. 08:10' },
+        { dogId: 'birk', type: 'photo', icon: '📷', color: 'var(--pink-soft)', title: 'Chris la til bilde', meta: '1 bilde fra tur · kl. 08:47' },
+        { dogId: 'birk', type: 'food', icon: '🍽️', color: 'var(--green-soft)', title: 'Chris ga mat', meta: '1 skål tørrfôr · kl. 12:30' },
+        { dogId: 'birk', type: 'water', icon: '💧', color: 'var(--blue-soft)', title: 'Ola fylte vann', meta: 'Vannskål fylt · kl. 14:10' },
+        { dogId: 'luna', type: 'walk', icon: '🚶', color: 'var(--blue-soft)', title: 'Chris gikk kveldstur', meta: '1,6 km · 24 min · kl. 19:25' }
+      ]
+    };
+
+    function getActiveDog() {
+      return state.dogs.find((dog) => dog.id === state.activeDogId);
+    }
+
+    function getActiveMember() {
+      return state.members.find((member) => member.id === state.activeMemberId);
+    }
+
+    function goTo(screen) {
+      document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
+      document.getElementById(screen).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.screen === screen);
+      });
+
+      if (screen === 'history') renderHistory();
+      if (screen === 'profile') renderProfile();
+      if (screen === 'walk') renderWalk();
+    }
+
+    function renderChips() {
+      const dogChips = document.getElementById('dogChips');
+      const profileDogChips = document.getElementById('profileDogChips');
+      const memberChips = document.getElementById('memberChips');
+
+      dogChips.innerHTML = '';
+      profileDogChips.innerHTML = '';
+      memberChips.innerHTML = '';
+
+      state.dogs.forEach((dog) => {
+        const btnA = document.createElement('button');
+        btnA.className = 'chip' + (dog.id === state.activeDogId ? ' active' : '');
+        btnA.textContent = dog.name;
+        btnA.onclick = () => {
+          state.activeDogId = dog.id;
+          renderAll();
+        };
+        dogChips.appendChild(btnA);
+
+        const btnB = btnA.cloneNode(true);
+        btnB.onclick = () => {
+          state.activeDogId = dog.id;
+          renderAll();
+          goTo('profile');
+        };
+        profileDogChips.appendChild(btnB);
+      });
+
+      state.members.forEach((member) => {
+        const btn = document.createElement('button');
+        btn.className = 'mini-chip' + (member.id === state.activeMemberId ? ' active' : '');
+        btn.textContent = member.name;
+        btn.onclick = () => {
+          state.activeMemberId = member.id;
+          renderAll();
+        };
+        memberChips.appendChild(btn);
+      });
+    }
+
+    function renderHome() {
+      const dog = getActiveDog();
+      const pct = Math.min(100, Math.round((dog.todayMinutes / dog.goal) * 100));
+      const left = Math.max(0, dog.goal - dog.todayMinutes);
+      const feed = state.activities.filter((item) => item.dogId === dog.id).slice(0, 4);
+      const lastWalk = feed.find((item) => item.type === 'walk');
+      const lastFood = feed.find((item) => item.type === 'food');
+
+      document.getElementById('heroDogName').textContent = `${dog.name} har hatt en fin dag`;
+      document.getElementById('progressPct').textContent = `${pct} %`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('progressMeta').textContent = `${dog.todayMinutes} av ${dog.goal} min · ${left} min igjen`;
+      document.getElementById('lastWalkValue').textContent = dog.id === 'birk' ? '2,8 km' : '1,6 km';
+      document.getElementById('lastWalkMeta').textContent = lastWalk ? lastWalk.meta.replace('· kl.', '·') : 'Ingen tur registrert';
+      document.getElementById('lastFoodValue').textContent = lastFood ? '12:30' : '-';
+      document.getElementById('lastFoodMeta').textContent = lastFood ? lastFood.title : 'Ingen mat registrert';
+
+      const feedList = document.getElementById('feedList');
+      feedList.innerHTML = '';
+      feed.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'feed-item';
+        row.innerHTML = `
+          <div class="feed-badge" style="background:${item.color}">${item.icon}</div>
+          <div>
+            <div class="feed-title">${item.title}</div>
+            <div class="feed-meta">${item.meta}</div>
+          </div>
+        `;
+        feedList.appendChild(row);
+      });
+    }
+
+    function renderHistory() {
+      const dog = getActiveDog();
+      document.getElementById('historyTitle').textContent = `Historikk for ${dog.name}`;
+      const wrap = document.getElementById('historyFeed');
+      wrap.innerHTML = '';
+      state.activities.filter((item) => item.dogId === dog.id).forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'feed-item';
+        row.innerHTML = `
+          <div class="feed-badge" style="background:${item.color}">${item.icon}</div>
+          <div>
+            <div class="feed-title">${item.title}</div>
+            <div class="feed-meta">${item.meta}</div>
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderProfile() {
+      const dog = getActiveDog();
+      document.getElementById('profileDogName').textContent = dog.name;
+      document.getElementById('profileDogIntro').textContent = `${dog.breed} · ${dog.age} · ${dog.weight}`;
+      document.getElementById('p_name').textContent = dog.name;
+      document.getElementById('p_breed').textContent = dog.breed;
+      document.getElementById('p_age').textContent = dog.age;
+      document.getElementById('p_weight').textContent = dog.weight;
+      document.getElementById('p_chip').textContent = dog.chip;
+      document.getElementById('p_goal').textContent = `${dog.goal} min`;
+      document.getElementById('p_food').textContent = dog.food;
+      document.getElementById('p_water').textContent = dog.water;
+      document.getElementById('p_allergy').textContent = dog.allergy;
+      document.getElementById('p_medication').textContent = dog.medication;
+      document.getElementById('p_vet').textContent = dog.vet;
+      document.getElementById('p_phone').textContent = dog.phone;
+      document.getElementById('p_note').textContent = dog.note;
+
+      const familyList = document.getElementById('familyList');
+      familyList.innerHTML = '';
+      state.members.forEach((member) => {
+        const row = document.createElement('div');
+        row.className = 'family-card';
+        row.innerHTML = `
+          <div class="avatar">${member.name[0]}</div>
+          <div>
+            <div class="feed-title">${member.name}</div>
+            <div class="feed-meta">${member.age} år · ${member.role}</div>
+          </div>
+        `;
+        familyList.appendChild(row);
+      });
+    }
+
+    function renderWalk() {
+      const dog = getActiveDog();
+      document.getElementById('walkDogLabel').textContent = `${dog.name} · GPS-logging aktiv`;
+    }
+
+    function logActivity(type) {
+      const dog = getActiveDog();
+      const member = getActiveMember();
+      let item;
+
+      if (type === 'food') {
+        item = {
+          dogId: dog.id,
+          type: 'food',
+          icon: '🍽️',
+          color: 'var(--green-soft)',
+          title: `${member.name} ga mat`,
+          meta: '1 skål tørrfôr · akkurat nå'
+        };
+      }
+
+      if (type === 'water') {
+        item = {
+          dogId: dog.id,
+          type: 'water',
+          icon: '💧',
+          color: 'var(--blue-soft)',
+          title: `${member.name} fylte vann`,
+          meta: 'Vannskål fylt · akkurat nå'
+        };
+      }
+
+      state.activities.unshift(item);
+      renderAll();
+      alert('Logget i testversjonen.');
+    }
+
+    function logPhoto() {
+      const dog = getActiveDog();
+      const member = getActiveMember();
+      state.activities.unshift({
+        dogId: dog.id,
+        type: 'photo',
+        icon: '📷',
+        color: 'var(--pink-soft)',
+        title: `${member.name} la til bilde`,
+        meta: '1 bilde fra tur · akkurat nå'
+      });
+      renderAll();
+      alert('Bildeaktivitet lagt til i historikken.');
+    }
+
+    function finishWalk() {
+      const dog = getActiveDog();
+      const member = getActiveMember();
+      dog.todayMinutes += 12;
+      state.activities.unshift({
+        dogId: dog.id,
+        type: 'walk',
+        icon: '🚶',
+        color: 'var(--blue-soft)',
+        title: `${member.name} gikk tur`,
+        meta: '1,45 km · 12 min · akkurat nå'
+      });
+      renderAll();
+      goTo('history');
+    }
+
+    function openNoteSheet() {
+      document.getElementById('sheetBackdrop').classList.add('show');
+    }
+
+    function closeNoteSheet() {
+      document.getElementById('sheetBackdrop').classList.remove('show');
+      document.getElementById('noteInput').value = '';
+    }
+
+    function saveNote() {
+      const value = document.getElementById('noteInput').value.trim();
+      if (!value) {
+        alert('Skriv et lite notat først.');
+        return;
+      }
+      const dog = getActiveDog();
+      const member = getActiveMember();
+      state.activities.unshift({
+        dogId: dog.id,
+        type: 'photo',
+        icon: '📝',
+        color: 'var(--yellow-soft)',
+        title: `${member.name} la til notat`,
+        meta: value
+      });
+      closeNoteSheet();
+      renderAll();
+      alert('Notat lagret i testversjonen.');
+    }
+
+    function renderAll() {
+      renderChips();
+      renderHome();
+      renderHistory();
+      renderProfile();
+      renderWalk();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
